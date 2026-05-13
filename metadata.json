@@ -1,0 +1,6 @@
+{
+  "name": "Cloud-Based DevOps Pipeline",
+  "description": "A beginner-friendly production-style DevOps project featuring a full-stack React/Express app, Docker, Terraform, and GitHub Actions CI/CD pipeline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
