@@ -1,0 +1,74 @@
+apiVersion: 1
+
+groups:
+  - name: 'DevOps Alerts'
+    folder: 'DevOps'
+    interval: 1m
+    rules:
+      - uid: 'high_latency'
+        title: 'High HTTP Latency'
+        condition: 'A'
+        data:
+          - refId: 'A'
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: 'Prometheus'
+            model:
+              expr: 'rate(http_request_duration_seconds_sum[5m]) / rate(http_request_duration_seconds_count[5m]) > 0.5'
+              hide: false
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: 'A'
+        noDataState: 'NoData'
+        execErrState: 'Error'
+        for: '2m'
+        annotations:
+          summary: 'High latency detected on {{ $labels.instance }}'
+          description: 'Average response time is above 500ms'
+        labels:
+          severity: 'warning'
+
+      - uid: 'high_error_rate'
+        title: 'High Error Rate (5xx)'
+        condition: 'A'
+        data:
+          - refId: 'A'
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: 'Prometheus'
+            model:
+              expr: 'sum(rate(http_requests_total{status_code=~"5.."}[5m])) > 0'
+              hide: false
+              refId: 'A'
+        noDataState: 'OK'
+        execErrState: 'Error'
+        for: '1m'
+        annotations:
+          summary: 'Internal Server Errors detected'
+          description: 'The application is returning 5xx status codes'
+        labels:
+          severity: 'critical'
+
+      - uid: 'app_down'
+        title: 'Application Unreachable'
+        condition: 'A'
+        data:
+          - refId: 'A'
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: 'Prometheus'
+            model:
+              expr: 'up{job="node-app"} == 0'
+              hide: false
+              refId: 'A'
+        noDataState: 'Alerting'
+        execErrState: 'Error'
+        for: '1m'
+        annotations:
+          summary: 'App instance is down'
+          description: 'Prometheus cannot scrape the application metrics endpoint'
+        labels:
+          severity: 'critical'

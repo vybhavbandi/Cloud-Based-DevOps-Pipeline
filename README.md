@@ -81,6 +81,16 @@ Add these **Secrets** to your GitHub repository:
 
 ---
 
+## 🔔 Alerting
+Grafana is pre-configured with the following alert rules:
+1. **High HTTP Latency**: Triggers if the average response time exceeds 500ms.
+2. **High Error Rate**: Triggers if any 5xx errors are detected.
+3. **Application Unreachable**: Triggers if the backend service stops responding to Prometheus.
+
+View configured alerts in the Grafana UI under **Alerting > Alert rules**.
+
+---
+
 ## 🔧 Troubleshooting
 - **Port Conflict**: Ensure port 80 is not occupied by Apache/Nginx on the host. Check with `sudo lsof -i :80`.
 - **Permission Denied**: Run `sudo chmod 600 key.pem` for SSH keys.
