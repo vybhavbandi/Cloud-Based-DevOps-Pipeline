@@ -72,12 +72,22 @@ Add these **Secrets** to your GitHub repository:
 
 ---
 
-## 💡 Interview Questions
-1. **What is the difference between Docker and a Virtual Machine?**
-2. **Explain the 'Infrastructure as Code' (IaC) concept and why we use Terraform.**
-3. **What is a CI/CD pipeline and how does it improve the development cycle?**
-4. **How do Prometheus and Grafana work together for observability?**
-5. **What is Blue-Green deployment vs Rolling update?**
+## 🏗 Architecture (Deep Dive)
+- **Zero-Trust Networking**: All services communicate over a private Docker bridge network. Only port 80 (App) and 3001 (Grafana) are exposed to the internet via the Security Group.
+- **Stateless Application**: The Node.js backend is designed to be stateless, allowing for horizontal scaling behind an AWS Application Load Balancer (ALB).
+- **Persistent Monitoring**: Prometheus stores its data in a Docker volume, ensuring that metrics persist even if the container is restarted.
+
+---
+
+## 💡 Interview Preparation
+### Technical Questions
+1. **Docker vs VM**: Docker shares the host OS kernel, making it lightweight and fast to start. VMs include a full guest OS, providing stronger isolation but higher resource overhead.
+2. **Infrastructure as Code (IaC)**: Using Terraform ensures environment consistency, reduces manual errors, and allows infrastructure to be version-controlled like application code.
+3. **Observability Pillars**: This project implements **Metrics** (Prometheus) and **Dashboards** (Grafana). Logs and Tracing are the next steps for a complete observability stack.
+
+### Scenario-Based Questions
+- **"The site is slow. What do you check first?"**: I would check the Grafana latency dashboard to see if it's a backend bottleneck, then use `docker stats` to check for resource exhaustion on the server.
+- **"A deployment failed in GitHub Actions. Now what?"**: I'd inspect the workflow logs. If it failed at the 'Check Config' step, it's a syntax error in prometheus.yml. If it failed at 'SSH and Deploy', it might be a network issue or an expired SSH key.
 
 ---
 
@@ -91,7 +101,7 @@ View configured alerts in the Grafana UI under **Alerting > Alert rules**.
 
 ---
 
-## 🔧 Troubleshooting
+## 🔧 Troubleshooting & Resolution
 - **Port Conflict**: Ensure port 80 is not occupied by Apache/Nginx on the host. Check with `sudo lsof -i :80`.
 - **Permission Denied**: Run `sudo chmod 600 key.pem` for SSH keys.
 - **Docker Build Fails**: Check logs with `docker logs <container_id>`.
